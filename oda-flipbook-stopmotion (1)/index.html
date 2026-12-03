@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dando Vida às Imagens: Oficina Digital de Flipbook e Stop Motion</title>
+<meta name="description" content="Objeto Digital de Aprendizagem sobre flipbook e stop motion, com simuladores, tutoriais e quiz acessíveis.">
+<style>
+/* ===== 1. TOKENS (cores, tipografia) ===== */
+:root{
+  --fs:20px;                      /* tamanho base (A+ / A-) */
+  --bg:#F2F6FA; --card:#FFFFFF; --ink:#14213D; --muted:#3A4A68;
+  --accent:#0B6E75; --accent-ink:#FFFFFF; --warm:#FFC53D; --line:#B7C4D6;
+  --ok:#12632F; --bad:#A31D1D;
+  --ls:0; --ws:0;                 /* espaçamento do modo leitura fácil */
+}
+/* Alto contraste: fundo preto, texto amarelo/branco */
+body.hc{--bg:#000;--card:#000;--ink:#FFF;--muted:#FFEB3B;--accent:#FFEB3B;--accent-ink:#000;--warm:#FFEB3B;--line:#FFEB3B;--ok:#7CFF9B;--bad:#FF9B9B}
+body.dys{--ls:.12em;--ws:.25em}
+*{box-sizing:border-box}
+html{font-size:var(--fs);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Verdana,Tahoma,sans-serif;line-height:1.6;letter-spacing:var(--ls);word-spacing:var(--ws)}
+body.dys{line-height:1.9}
+h1,h2,h3{line-height:1.25;margin:0 0 .6em}
+h1{font-size:2.1rem} h2{font-size:1.7rem} h3{font-size:1.25rem}
+p,li{max-width:70ch} em,i{font-style:normal;font-weight:bold}
+a{color:var(--accent);text-underline-offset:3px}
+/* Foco visível para navegação por teclado */
+:focus-visible{outline:4px solid var(--warm);outline-offset:3px;box-shadow:0 0 0 7px var(--ink)}
+.skip{position:absolute;left:-999px;top:0;background:var(--warm);color:#000;padding:.6rem 1rem;z-index:99}
+.skip:focus{left:0}
+button,select{font:inherit;letter-spacing:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+.btn{background:var(--accent);color:var(--accent-ink);border:2px solid var(--accent);padding:.4rem 1rem;font-weight:bold}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn[aria-pressed="true"]{background:var(--warm);color:#000;border-color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1000px;margin:0 auto;padding:0 1rem}
+
+/* ===== 2. BARRA DE ACESSIBILIDADE ===== */
+.a11y{background:var(--ink);color:var(--bg);padding:.5rem 0}
+body.hc .a11y{background:#000;border-bottom:2px solid var(--line)}
+.a11y .wrap{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.a11y strong{margin-right:.5rem}
+.a11y .btn{background:var(--bg);color:var(--ink);border-color:var(--bg);padding:.2rem .8rem}
+body.hc .a11y .btn{background:#000;color:#FFEB3B;border-color:#FFEB3B}
+.a11y .btn[aria-pressed="true"]{background:var(--warm);color:#000}
+
+/* ===== 3. CABEÇALHO E ABAS ===== */
+header.hero{padding:2rem 0 1rem}
+header.hero p{font-size:1.1rem;color:var(--muted)}
+nav .tabs{display:flex;flex-wrap:wrap;gap:.5rem;margin:0;padding:0;list-style:none;border-bottom:4px solid var(--accent);padding-bottom:.6rem}
+[role=tab]{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.4rem 1rem;font-weight:bold}
+[role=tab][aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+main{padding:1.5rem 0 3rem}
+[role=tabpanel][hidden]{display:none}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:1.5rem}
+.box{border-left:8px solid var(--warm);background:var(--bg);padding:.8rem 1rem;margin:1rem 0;border-radius:0 8px 8px 0}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.8rem 0}
+canvas,svg.fig{max-width:100%;height:auto;border:2px solid var(--line);border-radius:10px;background:#fff;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.step{border:2px solid var(--line);border-radius:12px;padding:1rem;background:var(--card)}
+.frames{display:flex;flex-wrap:wrap;gap:4px;margin:.5rem 0}
+.frames span{width:2rem;height:2rem;display:grid;place-items:center;font-size:.75rem;border:2px solid var(--line);border-radius:6px}
+.frames span.on{background:var(--warm);color:#000;border-color:var(--ink);font-weight:bold}
+.video{position:relative;aspect-ratio:16/9;background:#10192E;color:#fff;border-radius:10px;display:grid;place-items:center;text-align:center;padding:1rem}
+.vwrap{position:relative;border-radius:10px;overflow:hidden;background:#000}
+.vwrap video{width:100%;display:block;aspect-ratio:16/9;background:#000}
+#cap{position:absolute;left:4%;right:4%;bottom:3.4rem;text-align:center;background:rgba(0,0,0,.85);color:#fff;padding:.3rem .8rem;border-radius:6px;font-size:1rem;line-height:1.4;pointer-events:none}
+body.hc #cap{color:#FFEB3B;border:2px solid #FFEB3B}
+.vwrap:fullscreen{display:flex;align-items:center;border-radius:0}
+.vwrap:fullscreen video{height:100%}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px}
+details{border:2px solid var(--line);border-radius:10px;padding:.6rem 1rem;margin:1rem 0}
+summary{cursor:pointer;font-weight:bold;min-height:44px;display:flex;align-items:center}
+.opts{display:grid;gap:.5rem;margin:.8rem 0;padding:0;list-style:none}
+.opts button{width:100%;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:.6rem 1rem}
+.opts button.right{border-color:var(--ok);background:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--bad);background:var(--bad);color:#fff}
+body.hc .opts button.right,body.hc .opts button.wrong{color:#000}
+.fb{font-weight:bold;min-height:3rem}
+footer{border-top:4px solid var(--accent);padding:1.5rem 0;font-size:.9rem}
+footer img{vertical-align:middle;margin-right:.6rem}
+
+.reading{outline:4px solid var(--warm);outline-offset:3px;background:rgba(255,197,61,.25)}
+/* Guia de leitura: faixa que segue o cursor */
+#guide{display:none;position:fixed;left:0;right:0;height:3.2rem;background:rgba(255,197,61,.28);border-top:3px solid var(--warm);border-bottom:3px solid var(--warm);pointer-events:none;z-index:50}
+body.guide #guide{display:block}
+
+/* ===== 4. ANIMAÇÕES SVG DOS TUTORIAIS (pausáveis) ===== */
+@keyframes draw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}
+@keyframes flip{0%,100%{transform:rotate(0)}50%{transform:rotate(-35deg)}}
+@keyframes thumb{0%,100%{transform:translateX(0)}50%{transform:translateX(-14px)}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.a-draw{stroke-dasharray:200;animation:draw 2.5s ease-in-out infinite alternate}
+.a-flip{transform-origin:40px 90px;animation:flip 1.6s ease-in-out infinite}
+.a-thumb{animation:thumb 1.6s ease-in-out infinite}
+.a-pulse{animation:pulse 1.6s ease-in-out infinite}
+/* Pausar animações: botão da barra OU preferência do sistema */
+body.paused *,body.paused *::before{animation-play-state:paused!important;transition:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#conteudo">Ir para o conteúdo principal</a>
+<div id="guide" aria-hidden="true"></div>
+
+<!-- ===== BARRA DE ACESSIBILIDADE NATIVA ===== -->
+<div class="a11y" role="region" aria-label="Barra de acessibilidade">
+ <div class="wrap">
+  <strong>Acessibilidade:</strong>
+  <button class="btn" id="fMais" aria-label="Aumentar fonte">A+</button>
+  <button class="btn" id="fMenos" aria-label="Diminuir fonte">A-</button>
+  <button class="btn" id="bHc" aria-pressed="false">Alto contraste</button>
+  <button class="btn" id="bDys" aria-pressed="false">Leitura fácil</button>
+  <button class="btn" id="bGuide" aria-pressed="false">Guia de leitura</button>
+  <button class="btn" id="bPause" aria-pressed="false">Pausar animações</button>
+  <button class="btn" id="bHover" aria-pressed="false">Ler ao passar o mouse</button>
+  <button class="btn" id="bReadAll" aria-pressed="false">Ler módulo inteiro</button>
+ </div>
+</div>
+
+<header class="hero"><div class="wrap">
+ <h1>Dando Vida às Imagens: Oficina Digital de Flipbook e Stop Motion</h1>
+ <p>Aprenda com papel, lápis e celular como imagens paradas viram movimento. Siga os módulos no seu ritmo.</p>
+</div></header>
+
+<div class="wrap">
+ <nav aria-label="Módulos da oficina">
+  <ul class="tabs" role="tablist" aria-label="Escolha um módulo">
+   <li role="presentation"><button role="tab" id="t1" aria-controls="m1" aria-selected="true">1. A Mágica do Movimento</button></li>
+   <li role="presentation"><button role="tab" id="t2" aria-controls="m2" aria-selected="false" tabindex="-1">2. Criando seu Flipbook</button></li>
+   <li role="presentation"><button role="tab" id="t3" aria-controls="m3" aria-selected="false" tabindex="-1">3. Estúdio de Stop Motion</button></li>
+   <li role="presentation"><button role="tab" id="t4" aria-controls="m4" aria-selected="false" tabindex="-1">4. Desafio e Autoavaliação</button></li>
+  </ul>
+ </nav>
+
+<main id="conteudo" tabindex="-1">
+
+<!-- ================= MÓDULO 1 ================= -->
+<article class="panel" role="tabpanel" id="m1" aria-labelledby="t1">
+ <h2>A Mágica do Movimento</h2>
+ <section aria-labelledby="m1a">
+  <h3 id="m1a">Por que vemos movimento em imagens paradas?</h3>
+  <p>Seu olho guarda cada imagem por uma fração de segundo depois que ela some. Isso se chama <strong>persistência retiniana</strong>. Quando várias imagens quase iguais aparecem em sequência rápida, o cérebro as liga e você percebe movimento.</p>
+  <p>A velocidade da sequência é medida em <strong>FPS</strong> (<em>frames per second</em>, quadros por segundo). O cinema usa 24 FPS. Animações feitas à mão costumam usar 6 a 12 FPS.</p>
+  <div class="grid">
+   <div class="step"><h3>Flipbook (analógico)</h3><p>Um bloquinho de papel com um desenho em cada página. Ao folhear rápido com o polegar, o desenho se move.</p></div>
+   <div class="step"><h3>Stop motion (digital)</h3><p>Você fotografa um objeto real, move um pouquinho, fotografa de novo. Um app junta as fotos em vídeo.</p></div>
+  </div>
+ </section>
+ <section aria-labelledby="m1b">
+  <h3 id="m1b">Simulador: bolinha quicando, quadro a quadro</h3>
+  <canvas id="sim" width="640" height="300" role="img" aria-describedby="audioSim" aria-label="Animação de uma bolinha quicando, exibida quadro a quadro"></canvas>
+  <div class="frames" id="marks" aria-hidden="true"></div>
+  <p class="box" role="status" aria-live="off" id="simStatus" style="font-size:1.2rem;font-weight:bold">Parado · Quadro 1 de 12 · 6 FPS</p>
+  <div class="row" role="group" aria-label="Controles do simulador">
+   <button class="btn" id="simPlay" aria-pressed="false">Play</button>
+   <button class="btn alt" id="simStep">Próximo quadro</button>
+   <span id="fpsLbl">Velocidade:</span>
+   <span role="group" aria-labelledby="fpsLbl" class="row" style="margin:0" id="fpsBtns"></span>
+  </div>
+  <div class="box" id="audioSim"><strong>Audiodescrição da animação:</strong> <button class="btn alt" id="adBtn" aria-pressed="false">Ouvir audiodescrição</button><br> uma bolinha laranja, com contorno azul-escuro, sobre um fundo branco e uma linha de chão cinza. A bolinha sobe em curva até a parte alta da tela, desce e achata levemente ao tocar o chão, e sobe de novo. São 12 quadros por ciclo. A 2 FPS cada posição aparece separada. A 24 FPS os quadros se fundem e o movimento parece contínuo. A faixa de números abaixo indica o quadro atual, destacado em amarelo. <strong id="audioDyn"></strong></div>
+ </section>
+</article>
+
+<!-- ================= MÓDULO 2 ================= -->
+<article class="panel" role="tabpanel" id="m2" aria-labelledby="t2" hidden>
+ <h2>Mão na Massa: Criando seu Flipbook</h2>
+ <section aria-labelledby="m2a">
+  <h3 id="m2a">Passo a passo</h3>
+  <div class="grid">
+   <div class="step">
+    <h3>1. Materiais</h3>
+    <svg class="fig" viewBox="0 0 200 130" role="img" aria-label="Ilustração animada: um bloco de post-its, um lápis e um clipe grande sobre a mesa">
+     <rect x="30" y="40" width="70" height="60" fill="#FFE28A" stroke="#14213D" stroke-width="3"/>
+     <g class="a-pulse"><rect x="38" y="48" width="70" height="60" fill="#FFF3C4" stroke="#14213D" stroke-width="3"/></g>
+     <rect x="125" y="30" width="12" height="80" fill="#0B6E75" stroke="#14213D" stroke-width="3" transform="rotate(20 130 70)"/>
+     <path d="M160 40v50a10 10 0 0 0 20 0V50" fill="none" stroke="#14213D" stroke-width="4"/>
+    </svg>
+    <p>Bloco de post-its (ou papel cortado em cartões), lápis, caneta preta e um clipe ou prendedor grande.</p>
+   </div>
+   <div class="step">
+    <h3>2. Desenhe de trás para frente</h3>
+    <svg class="fig" viewBox="0 0 200 130" role="img" aria-label="Ilustração animada: três páginas sobrepostas, com um traço sendo copiado da página de baixo vista por transparência">
+     <rect x="20" y="30" width="110" height="80" fill="#fff" stroke="#14213D" stroke-width="3"/>
+     <circle cx="60" cy="90" r="12" fill="none" stroke="#9AA7BD" stroke-width="3" stroke-dasharray="4 4"/>
+     <rect x="40" y="20" width="110" height="80" fill="rgba(255,226,138,.7)" stroke="#14213D" stroke-width="3"/>
+     <circle class="a-draw" cx="80" cy="70" r="12" fill="none" stroke="#0B6E75" stroke-width="4"/>
+    </svg>
+    <p>Comece pela <strong>última página</strong> e vá até a primeira. Cada página fica sobre a anterior: a transparência do papel mostra o desenho de baixo, e você o copia com uma pequena mudança.</p>
+   </div>
+   <div class="step">
+    <h3>3. Folheie com o polegar</h3>
+    <svg class="fig" viewBox="0 0 200 130" role="img" aria-label="Ilustração animada: um polegar passando rapidamente as páginas de um bloquinho preso na mão esquerda">
+     <rect x="40" y="30" width="90" height="70" fill="#fff" stroke="#14213D" stroke-width="3"/>
+     <g class="a-flip"><rect x="40" y="30" width="90" height="70" fill="#FFF3C4" stroke="#14213D" stroke-width="3"/></g>
+     <g class="a-thumb"><ellipse cx="150" cy="95" rx="22" ry="10" fill="#F4B58F" stroke="#14213D" stroke-width="3"/></g>
+    </svg>
+    <p>Segure o bloco pelo lado da lombada e solte as páginas devagar com o polegar. Depois, mais rápido: o movimento aparece!</p>
+   </div>
+  </div>
+ </section>
+
+ <section aria-labelledby="m2b">
+  <h3 id="m2b">Criador de Mini-Flipbook Digital</h3>
+  <p>Desenhe em cada um dos 5 quadros com o mouse ou o dedo. Pequenas mudanças de um quadro para o outro criam o movimento. Sem mouse? Use <em>Preencher com exemplo</em>.</p>
+  <div class="row">
+   <button class="btn alt" id="fbExample">Preencher com exemplo</button>
+   <button class="btn alt" id="fbClearAll">Limpar tudo</button>
+  </div>
+  <div class="grid" id="fbFrames"></div>
+  <div class="row">
+   <button class="btn" id="fbPlay" aria-pressed="false">Folhear (Play)</button>
+   <label for="fbFps">Velocidade: <output id="fbFpsOut">6</output> FPS</label>
+   <input type="range" id="fbFps" min="2" max="12" value="6" style="min-height:44px">
+  </div>
+  <canvas id="fbPrev" width="240" height="180" role="img" aria-label="Pré-visualização do seu mini-flipbook"></canvas>
+ </section>
+</article>
+
+<!-- ================= MÓDULO 3 ================= -->
+<article class="panel" role="tabpanel" id="m3" aria-labelledby="t3" hidden>
+ <h2>Estúdio em Casa: Fazendo um Stop Motion</h2>
+ <ol style="padding-left:1.4rem">
+  <li><h3>Roteiro e cenário</h3><p>Escolha uma ação curta (um massinha que se transforma, uma moeda que anda). Desenhe 4 a 6 quadrinhos do roteiro e monte o cenário com um fundo liso.</p></li>
+  <li><h3>Estabilize o celular</h3><p>Dica caseira: apoie o celular em uma pilha de livros, prenda com elástico e use um copo como suporte lateral. A câmera não pode se mexer nem um milímetro.</p></li>
+  <li><h3>Capture quadro a quadro com luz constante</h3><p>Use uma lâmpada fixa e feche cortinas para evitar mudança de luz. Mova o objeto bem pouco e tire uma foto. Repita. Para 1 segundo a 12 FPS, você precisa de 12 fotos.</p></li>
+  <li><h3>Monte em um app gratuito</h3><p>Aplicativos como o <em>Stop Motion Studio</em> reúnem as fotos, deixam você escolher os FPS e exportam o vídeo.</p></li>
+ </ol>
+ <h3>Vídeo tutorial</h3>
+ <p>Vídeo: <em>01 First Steps – Stop Motion Studio Tutorial</em> (canal Stop Motion Studio App, <a href="https://www.youtube.com/watch?v=-DzV3-1lnTQ" target="_blank" rel="noopener">original no YouTube</a>). Ele mostra o passo a passo de um primeiro stop motion com um patinho de borracha.</p>
+ <!-- Vídeo local: mantenha a pasta "video/" ao lado do index.html.
+      A legenda e a dublagem são feitas por JavaScript (lista CUES), então funcionam também abrindo o arquivo direto no computador. -->
+ <div class="vwrap" id="vwrap">
+  <video id="vid" controls controlslist="nofullscreen" playsinline preload="metadata" poster="video/poster.jpg" aria-describedby="vidDesc">
+   <source src="video/tutorial.mp4" type="video/mp4">
+   Seu navegador não reproduz vídeo. Leia a transcrição logo abaixo.
+  </video>
+  <div id="cap" aria-hidden="true" hidden></div>
+ </div>
+ <div class="row" role="group" aria-label="Opções do vídeo">
+  <button class="btn" id="capBtn" aria-pressed="true">Legenda em português: ligada</button>
+  <button class="btn" id="dubBtn" aria-pressed="false">Dublagem em português: desligada</button>
+  <button class="btn alt" id="fsBtn">Tela cheia</button>
+ </div>
+ <p id="vidDesc" class="box"><strong>Legenda:</strong> aparece em português sobre o vídeo e descreve o que acontece na tela. <strong>Dublagem:</strong> uma voz em português narra cada cena (o vídeo pausa sozinho para a voz terminar, e o som original fica baixinho). Para a voz funcionar, use um navegador com voz em português instalada.</p>
+ <details>
+  <summary>Transcrição em texto: cenas, textos na tela e sons</summary>
+  <!-- PROFESSOR(A): feita a partir das imagens do vídeo. Se houver narração ou música que você queira registrar, acrescente entre colchetes. -->
+  <p><strong>Duração:</strong> 2 min 08 s. A interface do aplicativo aparece em espanhol no vídeo.</p>
+  <ul>
+   <li><strong>0:00</strong> [Stop Motion Studio – Primeiros passos]</li>
+   <li><strong>0:04</strong> [Sobre a mesa de trabalho, as mãos se juntam para começar]</li>
+   <li><strong>0:08</strong> [A mão mostra um pequeno suporte para prender o celular]</li>
+   <li><strong>0:12</strong> [O celular está preso a um tripé flexível, de frente para o cenário]</li>
+   <li><strong>0:16</strong> [Um dedo toca o ícone do aplicativo Stop Motion Studio]</li>
+   <li><strong>0:20</strong> [A câmera abre e mostra a mesa vazia]</li>
+   <li><strong>0:24</strong> [Um patinho de borracha rosa entra em cena. O botão vermelho redondo tira a foto de cada quadro]</li>
+   <li><strong>0:32</strong> [Passo principal: mover o patinho só um pouquinho e fotografar, várias vezes]</li>
+   <li><strong>0:48</strong> [O contador mostra os quadros feitos (6, 9 e 12). O patinho vai virando a cada foto]</li>
+   <li><strong>1:04</strong> [A linha do tempo mostra as miniaturas dos quadros capturados]</li>
+   <li><strong>1:12</strong> [Um menu permite ajustar a velocidade do filme, em quadros por segundo (FPS)]</li>
+   <li><strong>1:24</strong> [O botão play é tocado e a animação começa]</li>
+   <li><strong>1:28</strong> [Tela cheia: o patinho se vira em movimento contínuo]</li>
+   <li><strong>1:32</strong> [Tela inicial do aplicativo: o botão "+" cria um filme novo e os projetos aparecem em miniatura]</li>
+   <li><strong>1:40</strong> [Menu de exportação: filme, GIF animado, imagens, folioscópio (flipbook) e projeto. Depois, "Copiar" e "Salvar vídeo"]</li>
+   <li><strong>1:48</strong> [Exemplo: duas formas de areia moldável sobre a mesa verde]</li>
+   <li><strong>1:52</strong> [Um castelinho de areia pronto]</li>
+   <li><strong>1:56</strong> [Uma xícara branca com rosto sorridente, em movimento]</li>
+   <li><strong>2:04</strong> [Logotipo do Stop Motion Studio: "Let's Make a Movie" (Vamos fazer um filme)]</li>
+  </ul>
+ </details>
+</article>
+
+<!-- ================= MÓDULO 4 ================= -->
+<article class="panel" role="tabpanel" id="m4" aria-labelledby="t4" hidden>
+ <h2>Desafio Interativo e Autoavaliação</h2>
+ <div id="quiz" aria-live="off"></div>
+</article>
+
+</main>
+</div>
+
+<footer><div class="wrap">
+ <p>
+  <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank">
+   <img alt="Licença Creative Commons CC BY-NC-SA 4.0" src="https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png" width="88" height="31"></a>
+  Este objeto de aprendizagem está sob a licença
+  <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank">Creative Commons Atribuição-NãoComercial-CompartilhaIgual 4.0 Internacional (CC BY-NC-SA 4.0)</a>.
+ </p>
+</div></footer>
+
+<script>
+/* ===== A. ABAS (setas esquerda/direita, Home/End) ===== */
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function openTab(t,focus){tabs.forEach(b=>{const on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;
+ document.getElementById(b.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus();}
+tabs.forEach((t,i)=>{t.onclick=()=>openTab(t);t.onkeydown=e=>{
+ const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];
+ if(k!==undefined){e.preventDefault();openTab(tabs[(k+tabs.length)%tabs.length],true)}}});
+
+/* ===== B. BARRA DE ACESSIBILIDADE ===== */
+let fs=20;const root=document.documentElement;
+function setFs(n){fs=Math.max(18,Math.min(30,n));root.style.setProperty('--fs',fs+'px');
+ fMenos.disabled=fs<=18;fMais.disabled=fs>=30}
+fMais.onclick=()=>setFs(fs+2);fMenos.onclick=()=>setFs(fs-2);
+function toggle(btn,cls){btn.onclick=()=>{const on=document.body.classList.toggle(cls);btn.setAttribute('aria-pressed',on);return on}}
+toggle(bHc,'hc');toggle(bDys,'dys');toggle(bGuide,'guide');
+let paused=false;   /* só pausa quando o aluno clicar em 'Pausar animações' */
+function applyPause(){document.body.classList.toggle('paused',paused);bPause.setAttribute('aria-pressed',paused);
+ bPause.textContent=paused?'Retomar animações':'Pausar animações';
+ if(paused){stopSim();stopFb()}}
+bPause.onclick=()=>{paused=!paused;applyPause()};
+document.addEventListener('mousemove',e=>{guide.style.top=(e.clientY-26)+'px'});
+setFs(20);
+
+/* ===== B2. LEITURA EM VOZ: ao passar o mouse / foco, ou módulo inteiro ===== */
+const synth=window.speechSynthesis;
+function say(text,onend){
+ if(!synth){alert('Seu navegador não tem leitura em voz.');return}
+ synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';u.onend=onend||null;synth.speak(u)}
+const READABLE='h1,h2,h3,p,li,button,a,summary,label,output,[role=img],.box,.frames';
+let hoverOn=false,lastEl=null,hoverT=null;
+function readEl(el){
+ if(!el||el===lastEl)return;lastEl=el;
+ document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'));el.classList.add('reading');
+ const t=(el.getAttribute('aria-label')||el.innerText||el.textContent||'').trim().replace(/\s+/g,' ');
+ if(t)say(el.tagName==='BUTTON'?'Botão: '+t:t);
+}
+bHover.onclick=()=>{hoverOn=!hoverOn;bHover.setAttribute('aria-pressed',hoverOn);
+ bHover.textContent=hoverOn?'Leitura por mouse: ligada':'Ler ao passar o mouse';
+ if(hoverOn)say('Leitura por mouse ligada. Passe o mouse sobre o texto.');
+ else{synth&&synth.cancel();lastEl=null;document.querySelectorAll('.reading').forEach(x=>x.classList.remove('reading'))}};
+document.addEventListener('mouseover',e=>{if(!hoverOn)return;const el=e.target.closest(READABLE);
+ clearTimeout(hoverT);hoverT=setTimeout(()=>readEl(el),250)});    /* pequena espera evita falar ao só atravessar */
+document.addEventListener('focusin',e=>{if(hoverOn)readEl(e.target.closest(READABLE))});   /* teclado (Tab) também */
+bReadAll.onclick=()=>{
+ if(synth&&synth.speaking){synth.cancel();bReadAll.setAttribute('aria-pressed',false);bReadAll.textContent='Ler módulo inteiro';return}
+ const panel=document.querySelector('[role=tabpanel]:not([hidden])');
+ bReadAll.setAttribute('aria-pressed',true);bReadAll.textContent='Parar leitura';
+ say(panel.innerText,()=>{bReadAll.setAttribute('aria-pressed',false);bReadAll.textContent='Ler módulo inteiro'})};
+
+/* ===== B3. VÍDEO: legenda em português + dublagem (voz) ===== */
+/* Cada item: [início(s), fim(s), legenda, fala da dublagem] */
+const CUES=[[0, 4, "Stop Motion Studio – Primeiros passos", "Stop Motion Studio. Primeiros passos."], [4, 8, "Sobre a mesa de trabalho, as mãos se juntam para começar", "Sobre a mesa de trabalho, vamos começar a preparar tudo."], [8, 12, "A mão mostra um pequeno suporte para prender o celular", "Este pequeno suporte vai prender o celular."], [12, 16, "O celular está preso a um tripé flexível, de frente para o cenário", "O celular fica firme em um tripé flexível, de frente para o cenário."], [16, 20, "Um dedo toca o ícone do aplicativo Stop Motion Studio", "Abra o aplicativo Stop Motion Studio."], [20, 24, "A câmera abre e mostra a mesa vazia", "A câmera mostra a mesa ainda vazia."], [24, 32, "Um patinho de borracha rosa entra em cena. O botão vermelho redondo tira a foto de cada quadro", "Coloque o patinho de borracha em cena. O botão vermelho redondo tira a foto de cada quadro."], [32, 48, "Passo principal: mover o patinho só um pouquinho e fotografar, várias vezes", "Agora, o passo principal: mova o patinho só um pouquinho e toque no botão para fotografar. Repita muitas vezes, sempre com movimentos pequenos."], [48, 64, "O contador mostra os quadros feitos (6, 9 e 12). O patinho vai virando a cada foto", "O contador mostra quantos quadros você já fez: seis, nove, doze. A cada foto, o patinho está um pouco mais virado."], [64, 72, "A linha do tempo mostra as miniaturas dos quadros capturados", "Ao tocar na tela, aparece a linha do tempo com todos os quadros que você fotografou."], [72, 84, "Um menu permite ajustar a velocidade do filme, em quadros por segundo (FPS)", "No menu, escolha a velocidade do filme em quadros por segundo, o FPS. Mais quadros por segundo deixam o movimento mais suave."], [84, 88, "O botão play é tocado e a animação começa", "Toque em play para ver a animação."], [88, 92, "Tela cheia: o patinho se vira em movimento contínuo", "Pronto! O patinho se move sozinho."], [92, 100, "Tela inicial do aplicativo: o botão \"+\" cria um filme novo e os projetos aparecem em miniatura", "Na tela inicial, o botão mais cria um filme novo, e seus projetos ficam em miniatura."], [100, 108, "Menu de exportação: filme, GIF animado, imagens, folioscópio (flipbook) e projeto. Depois, \"Copiar\" e \"Salvar vídeo\"", "Para exportar, escolha filme, GIF animado, imagens, ou até folioscópio, que é o flipbook. Depois, salve ou compartilhe."], [108, 112, "Exemplo: duas formas de areia moldável sobre a mesa verde", "Veja o que dá para criar com areia moldável."], [112, 116, "Um castelinho de areia pronto", "Um castelinho de areia."], [116, 120, "Uma xícara branca com rosto sorridente, em movimento", "E uma xícara sorridente em movimento."], [124, 129, "Logotipo do Stop Motion Studio: \"Let's Make a Movie\" (Vamos fazer um filme)", "Stop Motion Studio. Vamos fazer um filme!"]];
+const vid=document.getElementById('vid'),cap=document.getElementById('cap');
+let capOn=true,dubOn=false,cur=-1,speaking=false,autoPaused=false,selfPlay=false,tok=0,ptVoice=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();ptVoice=v.find(x=>x.lang==='pt-BR')||v.find(x=>x.lang&&x.lang.startsWith('pt'))||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+function cueAt(t){return CUES.findIndex(c=>t>=c[0]&&t<c[1])}
+function stopVoice(){tok++;speaking=false;if(synth)synth.cancel()}
+function resumeAfterVoice(){if(autoPaused){autoPaused=false;selfPlay=true;vid.play()}}
+function speakCue(i){
+ stopVoice();if(i<0||!synth)return;
+ const my=tok,u=new SpeechSynthesisUtterance(CUES[i][3]);u.lang='pt-BR';if(ptVoice)u.voice=ptVoice;u.rate=1.05;
+ u.onend=u.onerror=()=>{if(my!==tok)return;speaking=false;resumeAfterVoice()};
+ speaking=true;synth.speak(u)}
+function updateVid(){
+ const t=vid.currentTime,i=cueAt(t);
+ if(i!==cur){cur=i;cap.textContent=(capOn&&i>=0)?CUES[i][2]:'';cap.hidden=!cap.textContent;if(dubOn)speakCue(i)}
+ /* se a voz ainda fala quando a cena acaba, pausa o vídeo até ela terminar */
+ if(dubOn&&speaking&&cur>=0&&!vid.paused&&t>=CUES[cur][1]-0.2){autoPaused=true;vid.pause()}
+}
+setInterval(updateVid,100);
+vid.addEventListener('seeking',()=>{stopVoice();autoPaused=false;cur=-2});
+vid.addEventListener('pause',()=>{if(!autoPaused)stopVoice()});
+vid.addEventListener('play',()=>{if(selfPlay){selfPlay=false;return}if(dubOn)cur=-2});
+vid.addEventListener('ended',()=>{autoPaused=false});
+capBtn.onclick=()=>{capOn=!capOn;capBtn.setAttribute('aria-pressed',capOn);
+ capBtn.textContent='Legenda em português: '+(capOn?'ligada':'desligada');cur=-2;updateVid()};
+dubBtn.onclick=()=>{
+ if(!synth){alert('Seu navegador não tem voz sintetizada. Use a legenda e a transcrição.');return}
+ dubOn=!dubOn;dubBtn.setAttribute('aria-pressed',dubOn);
+ dubBtn.textContent='Dublagem em português: '+(dubOn?'ligada':'desligada');
+ vid.volume=dubOn?0.15:1;           /* som original baixinho durante a dublagem */
+ if(dubOn){cur=-2;if(vid.paused)vid.play()}else{stopVoice();resumeAfterVoice()}};
+fsBtn.onclick=()=>{const w=document.getElementById('vwrap');
+ if(document.fullscreenElement)document.exitFullscreen();else if(w.requestFullscreen)w.requestFullscreen();else if(vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()};
+
+/* ===== C. SIMULADOR (módulo 1) ===== */
+const N=12,cv=sim,ctx=cv.getContext('2d');let fps=6,frame=0,timer=null;
+const markEl=marks;for(let i=0;i<N;i++){const s=document.createElement('span');s.textContent=i+1;markEl.appendChild(s)}
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()}
+function drawSim(){
+ const W=cv.width,H=cv.height,g=H-50,t=frame/N,h=4*t*(1-t)*(g-70);
+ ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='#8A97AD';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,g+2);ctx.lineTo(W,g+2);ctx.stroke();
+ const x=60+(W-120)*t,y=g-30-h,sq=h<8?1-(8-h)/40:1;       /* achata no chão */
+ ctx.fillStyle='#F28C28';ctx.strokeStyle='#14213D';ctx.lineWidth=4;
+ ctx.beginPath();ctx.ellipse(x,y+(1-sq)*30,30/sq,30*sq,0,0,7);ctx.fill();ctx.stroke();
+ [...markEl.children].forEach((s,i)=>s.classList.toggle('on',i===frame));
+ simStatus.textContent=(timer?'Rodando':'Parado')+' · Quadro '+(frame+1)+' de '+N+' · '+fps+' FPS';
+ audioDyn.textContent='Agora: quadro '+(frame+1)+' de '+N+', a '+fps+' quadros por segundo, '+(timer?'animação rodando.':'animação parada.');
+}
+function tick(){frame=(frame+1)%N;drawSim()}
+function startSim(){if(paused){paused=false;applyPause()}stopSim();timer=setInterval(tick,1000/fps);simPlay.textContent='Pause';simPlay.setAttribute('aria-pressed',true)}
+function stopSim(){clearInterval(timer);timer=null;simPlay.textContent='Play';simPlay.setAttribute('aria-pressed',false)}
+simPlay.onclick=()=>timer?(stopSim(),drawSim()):startSim();
+simStep.onclick=()=>{stopSim();tick()};
+[2,6,12,24].forEach(f=>{const b=document.createElement('button');b.className='btn alt';b.textContent=f+' FPS';
+ b.setAttribute('aria-pressed',f===fps);b.onclick=()=>{fps=f;[...fpsBtns.children].forEach(x=>x.setAttribute('aria-pressed',x===b));if(timer)startSim();else drawSim()};fpsBtns.appendChild(b)});
+drawSim();
+/* Ouvir audiodescrição (Web Speech API, pt-BR) */
+adBtn.onclick=()=>{
+ if(!('speechSynthesis' in window)){alert('Seu navegador não tem leitura em voz. Use o texto acima ou seu leitor de tela.');return}
+ if(speechSynthesis.speaking){speechSynthesis.cancel();adBtn.setAttribute('aria-pressed',false);adBtn.textContent='Ouvir audiodescrição';return}
+ const u=new SpeechSynthesisUtterance(audioSim.innerText.replace('Ouvir audiodescrição','').replace('Parar leitura',''));
+ u.lang='pt-BR';u.onend=()=>{adBtn.setAttribute('aria-pressed',false);adBtn.textContent='Ouvir audiodescrição'};
+ speechSynthesis.speak(u);adBtn.setAttribute('aria-pressed',true);adBtn.textContent='Parar leitura';
+};
+
+/* ===== D. MINI-FLIPBOOK (módulo 2) ===== */
+const FB=5,fbs=[];
+for(let i=0;i<FB;i++){
+ const w=document.createElement('div');w.className='step';
+ w.innerHTML='<p><strong>Quadro '+(i+1)+'</strong></p>';
+ const c=document.createElement('canvas');c.width=200;c.height=150;c.style.touchAction='none';
+ c.setAttribute('role','img');c.setAttribute('aria-label','Área de desenho do quadro '+(i+1));
+ const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.strokeStyle='#14213D';blank(x);
+ let d=false;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+ c.onpointerdown=e=>{d=true;c.setPointerCapture(e.pointerId);const[p,q]=pos(e);x.beginPath();x.moveTo(p,q);x.lineTo(p+.1,q);x.stroke()};
+ c.onpointermove=e=>{if(!d)return;const[p,q]=pos(e);x.lineTo(p,q);x.stroke()};
+ c.onpointerup=()=>d=false;
+ const cp=document.createElement('button');cp.className='btn alt';cp.textContent='Copiar quadro anterior';cp.disabled=i===0;
+ cp.onclick=()=>x.drawImage(fbs[i-1].c,0,0);
+ const cl=document.createElement('button');cl.className='btn alt';cl.textContent='Limpar';cl.onclick=()=>blank(x);
+ const r=document.createElement('div');r.className='row';r.append(cp,cl);w.append(c,r);fbFrames.appendChild(w);fbs.push({c,x});
+}
+function blank(x){x.fillStyle='#fff';x.fillRect(0,0,200,150)}
+fbClearAll.onclick=()=>fbs.forEach(f=>blank(f.x));
+fbExample.onclick=()=>fbs.forEach((f,i)=>{blank(f.x);f.x.fillStyle='#0B6E75';f.x.beginPath();f.x.arc(30+i*35,110-Math.sin(i/(FB-1)*Math.PI)*70,16,0,7);f.x.fill()});
+const pc=fbPrev,px=pc.getContext('2d');let fbI=0,fbT=null;
+function showFb(){px.drawImage(fbs[fbI].c,0,0,200,150,0,0,pc.width,pc.height)}
+function startFb(){if(paused){paused=false;applyPause()}stopFb();fbT=setInterval(()=>{fbI=(fbI+1)%FB;showFb()},1000/+fbFps.value);fbPlay.textContent='Parar';fbPlay.setAttribute('aria-pressed',true)}
+function stopFb(){clearInterval(fbT);fbT=null;fbPlay.textContent='Folhear (Play)';fbPlay.setAttribute('aria-pressed',false)}
+fbPlay.onclick=()=>fbT?stopFb():startFb();
+fbFps.oninput=()=>{fbFpsOut.textContent=fbFps.value;if(fbT)startFb()};
+setInterval(()=>{if(!fbT)showFb()},400);   /* mostra o quadro atual enquanto parado */
+
+/* ===== E. QUIZ (módulo 4) ===== */
+const Q=[
+ {q:'Qual FPS usa o cinema tradicional?',o:['2 FPS','24 FPS','240 FPS'],a:1,
+  ok:'Correto! O cinema usa 24 quadros por segundo, suficiente para o cérebro ver movimento contínuo.',
+  no:'Não. A 2 FPS veríamos imagens soltas, e 240 FPS é muito além do necessário. O cinema usa 24 FPS.'},
+ {q:'Por que o celular precisa ficar firme (ex.: sobre uma pilha de livros) no stop motion?',o:['Para economizar bateria','Para que o cenário não "pule" entre as fotos','Para a foto ficar mais colorida'],a:1,
+  ok:'Isso mesmo! Se a câmera se mexe, o cenário treme no vídeo e o movimento do objeto se perde.',
+  no:'Não é isso. A câmera fixa garante que só o objeto mude de um quadro para o outro.'},
+ {q:'Se as fotos de um stop motion forem colocadas fora de ordem no aplicativo, o que acontece?',o:['O vídeo fica mais rápido','O movimento fica embaralhado e sem sentido','Nada muda, o resultado é o mesmo'],a:1,
+  ok:'Isso mesmo! A sequência dos quadros é o que cria a ilusão de movimento. Fora de ordem, o objeto parece pular de um lugar para outro.',
+  no:'Não. A ordem importa: cada foto deve ser só um pouquinho diferente da anterior. Fora de ordem, o movimento perde o sentido.'},
+ {q:'Qual é a principal diferença entre flipbook e stop motion?',o:['O flipbook é feito em papel; o stop motion usa fotos de objetos reais','O flipbook usa som; o stop motion não','Não há diferença'],a:0,
+  ok:'Perfeito! Flipbook é analógico (páginas desenhadas). Stop motion é fotografia quadro a quadro.',
+  no:'Não. Os dois usam sequência de quadros, mas o flipbook é de papel e o stop motion é feito com fotografias.'}];
+let qi=0,score=0;const qz=quiz;
+function renderQ(){
+ if(qi>=Q.length){qz.innerHTML='<h3>Sua pontuação: '+score+' de '+Q.length+'</h3><p>'+(score>=3?'Muito bem!':'Releia os módulos e tente de novo.')+'</p><div class="box"><strong>Desafio prático:</strong> crie seu próprio flipbook de 15 páginas ou um stop motion de 5 segundos. A 12 FPS, são 60 fotos!</div><button class="btn" id="again">Refazer o quiz</button>';
+  again.onclick=()=>{qi=0;score=0;renderQ()};again.focus();return}
+ const c=Q[qi];
+ qz.innerHTML='<p>Pergunta '+(qi+1)+' de '+Q.length+'</p><h3 id="qq">'+c.q+'</h3><ul class="opts" role="group" aria-labelledby="qq"></ul><p class="fb" role="status" aria-live="polite" id="fb"></p><button class="btn" id="nx" hidden>'+(qi===Q.length-1?'Ver resultado':'Próxima pergunta')+'</button>';
+ const ul=qz.querySelector('ul');
+ c.o.forEach((t,i)=>{const li=document.createElement('li'),b=document.createElement('button');b.textContent=t;
+  b.onclick=()=>{[...ul.querySelectorAll('button')].forEach((x,j)=>{x.disabled=true;if(j===c.a)x.classList.add('right')});
+   if(i===c.a){score++;fb.textContent='✔ '+c.ok}else{b.classList.add('wrong');fb.textContent='✘ '+c.no}
+   nx.hidden=false;nx.focus()};li.appendChild(b);ul.appendChild(li)});
+ nx.onclick=()=>{qi++;renderQ()};
+}
+renderQ();
+</script>
+
+<!-- ===== WIDGETS EXTERNOS DE ACESSIBILIDADE (conforme especificado) ===== -->
+<!-- VLibras (Governo Federal) -->
+<div vw class="enabled"><div vw-access-button class="active"></div><div vw-plugin-wrapper><div class="vw-plugin-top-wrapper"></div></div></div>
+<script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+<script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+<!-- Sienna Accessibility Widget -->
+<script src="https://website-widgets.pages.dev/dist/sienna.min.js" defer></script>
+</body>
+</html>
